@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-5 text-center">
+    <h2>Search Purchase / Sell Records</h2>
+
+    <form method="GET" action="{% url 'global_search' %}" class="mt-4">
+        <input type="text" name="q" class="form-control"
+               placeholder="Search serial, product, company, description, date..."
+               style="max-width:500px; margin:auto;"
+               required>
+        <button class="btn btn-primary mt-3">Search</button>
+    </form>
+</div>
+
+{% endblock %}

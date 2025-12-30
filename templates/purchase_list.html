@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Purchase List{% endblock %}
+
+{% block extra_head %}
+<style>
+    .container {
+        max-width: 1200px;
+        margin: 20px auto;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+    th, td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+    }
+    th {
+        background-color: #007BFF;
+        color: white;
+    }
+    tr:nth-child(even) {
+        background-color: #f2f2f2;
+    }
+    a.btn-download {
+        background-color: #6c757d;
+        color: white;
+        padding: 5px 10px;
+        text-decoration: none;
+        border-radius: 5px;
+    }
+    a.btn-download:hover {
+        background-color: #5a6268;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Purchase List</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Product Name</th>
+                <th>Invoice Number</th>
+                <th>Company</th>
+                <th>Serial Number</th>
+                <th>Purchase Date</th>
+                <th>Warranty Years</th>
+                <th>Warranty End Date</th>
+                <th>Invoice</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for purchase in purchases %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ purchase.product_name }}</td>
+                <td>{{ purchase.invoice_number }}</td>
+                <td>{{ purchase.purchase_company }}</td>
+                <td>{{ purchase.serial_number }}</td>
+                <td>{{ purchase.purchase_date }}</td>
+                <!-- <td>{{ p.purchase_date|date:"M. j, Y" }}</td> -->
+
+                <td>{{ purchase.warranty_years }}</td>
+                <td>{{ purchase.warranty_end_date }}</td>
+                <td>
+                    {% if purchase.invoice_file %}
+                        <a href="{{ purchase.invoice_file.url }}" target="_blank" class="btn-download">Download</a>
+                    {% else %}
+                        No file
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="9" style="text-align:center;">No purchases found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

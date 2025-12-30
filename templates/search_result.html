@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4 text-center">
+    <h2>Search Purchase / Sell Records</h2>
+
+    <form method="GET" action="" class="mt-3">
+        <input type="text" name="q"
+               value="{{ request.GET.q }}"
+               class="form-control"
+               placeholder="Search serial, product, customer, company, description..."
+               style="max-width:500px; margin:auto;">
+        <button class="btn btn-primary mt-3">Search</button>
+    </form>
+</div>
+
+{% if query %}
+<hr>
+
+<h2 class="mb-4 text-center">
+    Results for:
+    <span style="color: red; font-weight: bold;">"{{ query }}"</span>
+</h2>
+
+<style>
+    .highlight-product {
+        color: #27ae60; /* Green */
+        font-weight: bold;
+    }
+    .highlight-company {
+        color: #3498db; /* Blue */
+        font-weight: bold;
+    }
+    .highlight-serial {
+        color: #e74c3c; /* Red */
+        font-weight: bold;
+    }
+    .highlight-description {
+        color: #f39c12; /* Orange */
+        font-weight: bold;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background-color: white;
+        box-shadow: 0 0 10px rgba(0,0,0,0.05);
+    }
+    th, td {
+        border: 1px solid #ddd;
+        padding: 10px 12px;
+    }
+</style>
+
+<!-- PURCHASE RESULTS -->
+<h3>Purchase Records</h3>
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Product</th>
+            <th>Company</th>
+            <th>Serial</th>
+            <th>Date</th>
+            <th>Description</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in purchases %}
+        <tr>
+            <td>{{ p.id }}</td>
+            <td>
+                {% if query|lower in p.product_name|lower %}
+                    <span class="highlight-product">{{ p.product_name }}</span>
+                {% else %}
+                    {{ p.product_name }}
+                {% endif %}
+            </td>
+            <td>
+                {% if query|lower in p.purchase_company|lower %}
+                    <span class="highlight-company">{{ p.purchase_company }}</span>
+                {% else %}
+                    {{ p.purchase_company }}
+                {% endif %}
+            </td>
+            <td>
+                {% if query|lower in p.serial_number|lower %}
+                    <span class="highlight-serial">{{ p.serial_number }}</span>
+                {% else %}
+                    {{ p.serial_number }}
+                {% endif %}
+            </td>
+            <td>{{ p.purchase_date }}</td>
+            <td>
+                {% if query|lower in p.description|lower %}
+                    <span class="highlight-description">{{ p.description }}</span>
+                {% else %}
+                    {{ p.description }}
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center">No purchase records found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<hr>
+
+<!-- SELL RESULTS -->
+<h3>Sell Records</h3>
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Invoice</th>
+            <th>Customer</th>
+            <th>Product</th>
+            <th>Serial</th>
+            <th>Date</th>
+            <th>Description</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in sells %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ s.sell_invoice_number }}</td>
+            <td>{{ s.customer_name }}</td>
+            <td>
+                {% if query|lower in s.product_name|lower %}
+                    <span class="highlight-product">{{ s.product_name }}</span>
+                {% else %}
+                    {{ s.product_name }}
+                {% endif %}
+            </td>
+            <td>
+                {% if query|lower in s.serial_number|lower %}
+                    <span class="highlight-serial">{{ s.serial_number }}</span>
+                {% else %}
+                    {{ s.serial_number }}
+                {% endif %}
+            </td>
+            <td>{{ s.sell_date }}</td>
+            <td>
+                {% if query|lower in s.description|lower %}
+                    <span class="highlight-description">{{ s.description }}</span>
+                {% else %}
+                    {{ s.description }}
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center">No sell records found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endif %}
+
+{% endblock %}

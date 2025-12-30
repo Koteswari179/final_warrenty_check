@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Update Purchase{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Update Purchase Warranty</h2>
+
+    <form method="POST" enctype="multipart/form-data" class="border p-4 rounded shadow-sm">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Update</button>
+    </form>
+
+    {% if updated %}
+        <div class="alert alert-success mt-3">
+            Warranty updated successfully!
+        </div>
+    {% endif %}
+</div>
+<style>
+    h2 {
+        text-align: center;
+        color: #007BFF;
+        margin-bottom: 20px;
+        font-size: 1.5rem;
+    }
+
+    form {
+        background-color: #ffffff;
+        padding: 20px; /* Decreased from 30px */
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        gap: 15px; /* Decreased from 20px */
+        max-width: 500px; /* Added to make form more compact */
+        margin: 0 auto; /* Center the form */
+    }
+
+    form input[type="text"],
+    form input[type="number"],
+    form input[type="date"],
+    form input[type="file"],
+    form select,
+    form textarea {
+        width: 100%;
+        padding: 10px; /* Decreased from 12px */
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        font-size: 0.95rem; /* Slightly smaller font */
+        box-sizing: border-box;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    form input:focus,
+    form select:focus,
+    form textarea:focus {
+        border-color: #007BFF;
+        box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+        outline: none;
+    }
+
+    .btn-primary {
+        background-color: #007BFF;
+        color: white;
+        border: none;
+        padding: 10px 15px; /* Decreased padding */
+        font-size: 0.95rem; /* Slightly smaller font */
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.2s;
+        align-self: center;
+        width: 40%; /* Decreased from 50% */
+    }
+
+    .btn-primary:hover {
+        background-color: #0056b3;
+        transform: translateY(-1px); /* Added subtle hover effect */
+    }
+
+    .alert {
+        padding: 12px; /* Decreased from 15px */
+        border-radius: 5px;
+        font-size: 0.9rem; /* Slightly smaller font */
+        margin-top: 15px; /* Decreased from 20px */
+    }
+
+    .alert-success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    /* Additional good styling: Responsive design */
+    @media (max-width: 768px) {
+        form {
+            padding: 15px;
+            gap: 12px;
+        }
+        .btn-primary {
+            width: 60%;
+        }
+    }
+</style>
+
+{% endblock %}

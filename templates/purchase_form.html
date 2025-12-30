@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Add Purchase{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ---------------------- */
+    /* Global Page Styling    */
+    /* ---------------------- */
+    body {
+        background: linear-gradient(135deg, #e8f1ff, #f3fff8);
+        font-family: "Poppins", sans-serif;
+    }
+    
+    /* Main Form Container */
+    form {
+        max-width: 900px;
+        margin: 40px auto;
+        background: rgba(255, 255, 255, 0.92);
+        padding: 30px;
+        border-radius: 18px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(0,0,0,0.08);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    }
+    
+    /* Headings */
+    h2 {
+        color: #1e3d58;
+        margin-bottom: 15px;
+        padding-left: 12px;
+        border-left: 5px solid #2ecc71;
+        font-weight: 600;
+        letter-spacing: 0.8px;
+    }
+    
+    /* Labels */
+    label {
+        font-weight: 600;
+        display: block;
+        margin-top: 10px;
+        color: #34495e;
+    }
+    
+    /* Inputs + Textareas */
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea {
+        width: 100%;
+        padding: 12px;
+        margin-top: 6px;
+        background: #f7fbff;
+        border: 2px solid #dce7f3;
+        border-radius: 12px;
+        transition: 0.3s ease-in-out;
+        font-size: 15px;
+    }
+    
+    input:focus,
+    textarea:focus {
+        background: #ffffff;
+        border-color: #1e90ff;
+        box-shadow: 0 0 10px rgba(30, 144, 255, 0.3);
+    }
+    
+    /* Product Block Card */
+    .product-block {
+        background: #ffffff;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-left: 5px solid #2ecc71;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+        transition: transform 0.2s;
+    }
+    
+    .product-block:hover {
+        transform: scale(1.01);
+    }
+    
+    /* Add Product Button */
+    #add-product-btn {
+        background: linear-gradient(135deg, #2ecc71, #27ae60);
+        border: none;
+        padding: 12px 22px;
+        border-radius: 12px;
+        font-weight: 600;
+        color: white;
+        box-shadow: 0 4px 10px rgba(46,204,113,0.4);
+        transition: 0.2s;
+    }
+    
+    #add-product-btn:hover {
+        background: linear-gradient(135deg, #27ae60, #1f8a4c);
+        transform: translateY(-2px);
+    }
+    
+    /* Save Button */
+    .btn-primary {
+        background: linear-gradient(135deg, #3498db, #1d7cbc);
+        border: none;
+        padding: 12px 22px;
+        border-radius: 12px;
+        font-weight: 600;
+        color: white;
+        box-shadow: 0 4px 10px rgba(52,152,219,0.4);
+        transition: 0.2s;
+    }
+    
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #2980b9, #17679a);
+        transform: translateY(-2px);
+    }
+    
+    /* Remove Button */
+    .remove-btn {
+        background: linear-gradient(135deg, #e74c3c, #c0392b) !important;
+        border: none;
+        padding: 7px 15px;
+        border-radius: 10px;
+        font-weight: 600;
+        color: white;
+        margin-top: 10px;
+        box-shadow: 0 3px 8px rgba(231,76,60,0.4);
+        transition: 0.2s;
+    }
+    
+    .remove-btn:hover {
+        background: linear-gradient(135deg, #c0392b, #992d22) !important;
+        transform: translateY(-2px);
+    }
+    
+    /* Success / Error Messages */
+    .success-msg {
+        color: #27ae60;
+        margin-top: 20px;
+        background: #e1ffef;
+        padding: 10px 15px;
+        border-left: 5px solid #2ecc71;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+    
+    .error-msg {
+        color: #e74c3c;
+        margin-top: 20px;
+        background: #ffe6e6;
+        padding: 10px 15px;
+        border-left: 5px solid #e74c3c;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+    </style>
+    
+
+
+<form method="POST" enctype="multipart/form-data" class="form-wrapper">
+    {% csrf_token %}
+
+    <h2>Add Purchase Invoice Details</h2>
+    {{ form.as_p }}
+
+    <h2 class="mt-4">Products</h2>
+    <div id="products-container">
+        <div class="product-block mb-3">
+            <label>Product Name:</label>
+            <input type="text" name="product_name[]" required>
+
+            <label>Serial Number:</label>
+            <input type="text" name="serial_number[]">
+
+            <label>Description:</label>
+            <textarea name="description[]" required></textarea>
+
+            <label>Warranty Years:</label>
+            <input type="number" name="warranty_years[]" value="0" min="0">
+        </div>
+    </div>
+
+    <button type="button" id="add-product-btn" class="btn btn-secondary mb-3">
+        + Add Product
+    </button>
+
+    <br>
+    <button type="submit" class="btn btn-primary">Save Invoice</button>
+</form>
+
+
+{% if saved_serials %}
+<p class="success-msg">Successfully saved serial numbers: {{ saved_serials|join:", " }}</p>
+{% endif %}
+
+{% if already_exist %}
+<p class="error-msg">These serial numbers already exist: {{ already_exist|join:", " }}</p>
+{% endif %}
+
+<script>
+document.getElementById('add-product-btn').addEventListener('click', function() {
+    const container = document.getElementById('products-container');
+    const block = document.createElement('div');
+    block.className = 'product-block mb-3';
+    block.innerHTML = `
+        <label>Product Name:</label>
+        <input type="text" name="product_name[]" required>
+
+        <label>Serial Number:</label>
+        <input type="text" name="serial_number[]">
+
+        <label>Description:</label>
+        <textarea name="description[]" required></textarea>
+
+        <label>Warranty Years:</label>
+        <input type="number" name="warranty_years[]" value="0" min="0">
+
+        <button type="button" class="remove-btn btn btn-sm mt-2">Remove</button>
+    `;
+    container.appendChild(block);
+
+    block.querySelector('.remove-btn').onclick = () => block.remove();
+});
+</script>
+{% if total_saved %}
+<p class="success-msg">
+    Total Saved: {{ total_saved }} <br>
+    Serial Numbers: {{ saved_serials|join:", " }}
+</p>
+{% endif %}
+
+
+{% endblock %}

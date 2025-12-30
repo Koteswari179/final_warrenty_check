@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}Add Sell Invoice{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ---------- GLOBAL THEME COLORS ---------- */
+    :root {
+        --primary: #0066FF;
+        --primary-light: #3ba4ff;
+        --secondary: #00D4FF;
+        --success: #28a745;
+        --danger: #dc3545;
+        --bg-light: #f4f7fb;
+        --text-dark: #34495e;
+    }
+
+    body {
+        background: var(--bg-light);
+    }
+
+    /* ---------- FORM CARD ---------- */
+    .form-card {
+        max-width: 850px;
+        margin: 30px auto;
+        padding: 30px;
+        border-radius: 18px;
+        background: #ffffff;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        border-left: 8px solid var(--primary);
+        animation: fadeIn 0.6s ease-in-out;
+    }
+
+    /* ---------- SECTION HEADINGS ---------- */
+    .section-title {
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 12px 16px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        font-size: 22px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    /* ---------- INPUTS ---------- */
+    input, textarea, select {
+        width: 100%;
+        padding: 14px;
+        margin: 10px 0 20px;
+        border: 1.5px solid #d0d7de;
+        border-radius: 10px;
+        background: #fdfdfd;
+        font-size: 15px;
+        transition: 0.3s;
+    }
+    input:focus, textarea:focus {
+        border-color: var(--primary);
+        background: #ffffff;
+        box-shadow: 0 0 8px rgba(0,102,255,0.3);
+    }
+
+    /* ---------- PRODUCT BLOCK ---------- */
+    .product-block {
+        padding: 22px;
+        border: 1px solid #e8e8e8;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+        transition: 0.25s;
+    }
+    .product-block:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    }
+
+    /* ---------- BUTTONS ---------- */
+    .btn-main {
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        padding: 14px 22px;
+        border-radius: 10px;
+        color: white;
+        border: none;
+        font-size: 17px;
+        cursor: pointer;
+        transition: 0.25s;
+        width: 100%;
+    }
+    .btn-main:hover {
+        transform: scale(1.03);
+        opacity: 0.95;
+    }
+
+    #add-product-btn {
+        background: var(--success);
+        padding: 10px 16px;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    #add-product-btn:hover {
+        background: #1d8d3a;
+    }
+
+    .remove-btn {
+        padding: 6px 14px;
+        background: var(--danger);
+        border: none;
+        border-radius: 8px;
+        color: white;
+        cursor: pointer;
+        margin-top: 10px;
+        font-size: 14px;
+    }
+
+    /* ---------- SUCCESS / ERROR MESSAGES ---------- */
+    p.success-msg {
+        background: #d4edda;
+        color: #155724;
+        padding: 12px;
+        border-radius: 8px;
+        max-width: 850px;
+        margin: 15px auto;
+        border: 1px solid #c3e6cb;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    p.error-msg {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 12px;
+        border-radius: 8px;
+        max-width: 850px;
+        margin: 15px auto;
+        border: 1px solid #f5c6cb;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    /* ---------- ANIMATION ---------- */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <h2 class="section-title">Sale Invoice Details</h2>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <h2 class="section-title">Products</h2>
+        <div id="products-container">
+            <div class="product-block">
+                <label>Product Name:</label>
+                <input type="text" name="product_name[]" required>
+
+                <label>Serial Number:</label>
+                <input type="text" name="serial_number[]">
+
+                <label>Description:</label>
+                <textarea name="description[]" required></textarea>
+
+                <label>Warranty Years:</label>
+                <input type="number" name="warranty_years[]" value="0" min="0">
+            </div>
+        </div>
+
+        <button type="button" id="add-product-btn">+ Add Product</button>
+        <br><br>
+        <button type="submit" class="btn-main">Save Invoice</button>
+    </form>
+</div>
+
+{% if saved_serials %}
+<p class="success-msg">Successfully saved serial numbers: {{ saved_serials|join:", " }}</p>
+{% endif %}
+
+{% if already_exist %}
+<p class="error-msg">These serial numbers already exist: {{ already_exist|join:", " }}</p>
+{% endif %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById('add-product-btn').addEventListener('click', function() {
+    const container = document.getElementById('products-container');
+
+    const block = document.createElement('div');
+    block.className = 'product-block';
+
+    block.innerHTML = `
+        <label>Product Name:</label>
+        <input type="text" name="product_name[]" required>
+
+        <label>Serial Number:</label>
+        <input type="text" name="serial_number[]" required>
+
+        <label>Description:</label>
+        <textarea name="description[]" required></textarea>
+
+        <label>Warranty Years:</label>
+        <input type="number" name="warranty_years[]" value="1" min="0">
+
+        <button type="button" class="remove-btn">Remove</button>
+    `;
+
+    container.appendChild(block);
+    block.querySelector('.remove-btn').onclick = () => block.remove();
+});
+</script>
+{% if product_count %}
+<p class="success-msg">
+    Total Products Saved: <strong>{{ product_count }}</strong>
+</p>
+{% endif %}
+
+{% endblock %}
+{% endblock %}
+

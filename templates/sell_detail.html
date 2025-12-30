@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Sell Invoice Details{% endblock %}
+
+{% block extra_head %}
+<style>
+    .container {
+        max-width: 800px;
+        margin: 20px auto;
+    }
+    .card {
+        padding: 20px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        background: #f8f9fa;
+    }
+    .card h3, .card h4 {
+        margin-bottom: 15px;
+    }
+    .card p {
+        margin-bottom: 10px;
+    }
+    .btn {
+        border-radius: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card p-4">
+        <h3>Sell Invoice Details</h3>
+
+        <p><strong>Invoice Number:</strong> {{ sell.sell_invoice_number }}</p>
+        <p><strong>Customer Name:</strong> {{ sell.customer_name }}</p>
+        <p><strong>Sell Date:</strong> {{ sell.sell_date }}</p>
+
+        <p><strong>Invoice File:</strong><br>
+            {% if sell.sell_invoice_file %}
+                <a href="{{ sell.sell_invoice_file.url }}" target="_blank" class="btn btn-sm btn-secondary">Download</a>
+            {% else %}
+                No File Uploaded
+            {% endif %}
+        </p>
+
+        <hr>
+
+        <h4>Product Details</h4>
+
+        <p><strong>Product Name:</strong> {{ sell.product_name }}</p>
+        <p><strong>Serial Number:</strong> {{ sell.serial_number }}</p>
+        <p><strong>Description:</strong> {{ sell.description }}</p>
+
+        <p><strong>Warranty:</strong>
+            {% if sell.warranty_years %}
+                {{ sell.warranty_years }} years<br>
+                Ends on: {{ sell.warranty_end_date }}
+            {% else %}
+                No Warranty
+            {% endif %}
+        </p>
+
+        <a href="{% url 'sell_list' %}" class="btn btn-primary mt-3">Back to List</a>
+    </div>
+</div>
+{% endblock %}

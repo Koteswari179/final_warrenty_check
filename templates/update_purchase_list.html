@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<h2 style="text-align:center; margin-bottom: 20px;">All Purchase Updates</h2>
+
+{% if updates_list %}
+<table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif;">
+    <thead>
+        <tr style="background-color: #4CAF50; color: white; text-align: left;">
+            <th style="padding: 10px;">Serial Number</th>
+            <th style="padding: 10px;">Invoice Number</th>
+            <th style="padding: 10px;">Warranty Years</th>
+            <th style="padding: 10px;">Invoice File</th>
+            <th style="padding: 10px;">Updated At</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in updates_list %}
+        <tr style="border-bottom: 1px solid #ddd; background-color: {% cycle '#f9f9f9' '#ffffff' %};">
+            <td style="padding: 10px;">{{ u.serial_number }}</td>
+            <td style="padding: 10px;">{{ u.Purchase_update_invoice_number }}</td>
+            <td style="padding: 10px;">{{ u.warranty_years }}</td>
+            <td style="padding: 10px;">
+                {% if u.invoice_file %}
+                    <a href="{{ u.invoice_file.url }}" target="_blank" style="color: #1E90FF; text-decoration: none;">View</a>
+                {% else %}
+                    N/A
+                {% endif %}
+            </td>
+            <td style="padding: 10px;">{{ u.updated_at|date:"d-m-Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p style="text-align:center; font-style: italic;">No purchase updates found.</p>
+{% endif %}
+{% endblock %}
